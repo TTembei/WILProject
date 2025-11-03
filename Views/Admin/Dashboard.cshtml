@@ -1,0 +1,431 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .chart-area {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+    
+    .chart-pie {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">WMVCS Admin Dashboard</h1>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Projects</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalProjects">-</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Active Volunteers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="activeVolunteers">-</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Field Samples</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalSamples">-</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-flask fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Pending Sync</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="pendingSync">-</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-sync fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <!-- Sample Trends Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Water Quality Trends</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="sampleTrendsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Status Pie Chart -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Project Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="projectStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Field Samples</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="recentSamplesTable">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Project</th>
+                                    <th>pH</th>
+                                    <th>Temp</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">System Alerts</h6>
+                </div>
+                <div class="card-body">
+                    <div id="systemAlerts">
+                        <!-- Alerts will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let trendsChart;
+        let statusChart;
+
+        $(document).ready(function() {
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            // Load statistics
+            $.get('/api/admin/statistics')
+                .done(function(data) {
+                    $('#totalProjects').text(data.totalProjects || 0);
+                    $('#activeVolunteers').text(data.activeVolunteers || 0);
+                    $('#totalSamples').text(data.totalSamples || 0);
+                    $('#pendingSync').text(data.pendingSync || 0);
+                    
+                    // Initialize charts with real data
+                    initializeCharts(data);
+                })
+                .fail(function() {
+                    console.error('Failed to load dashboard statistics');
+                });
+
+            // Load recent samples
+            $.get('/api/samples?pageSize=10')
+                .done(function(data) {
+                    var tbody = $('#recentSamplesTable tbody');
+                    tbody.empty();
+                    
+                    if (data.samples && data.samples.length > 0) {
+                        data.samples.forEach(function(sample) {
+                            var row = $('<tr>');
+                            row.append('<td>' + new Date(sample.timestamp).toLocaleDateString() + '</td>');
+                            row.append('<td>' + sample.projectTitle + '</td>');
+                            row.append('<td>' + (sample.pH || '-') + '</td>');
+                            row.append('<td>' + (sample.temperature || '-') + '°C</td>');
+                            row.append('<td><span class="badge bg-' + getSyncStatusClass(sample.syncStatus) + '">' + getSyncStatusText(sample.syncStatus) + '</span></td>');
+                            tbody.append(row);
+                        });
+                    } else {
+                        tbody.append('<tr><td colspan="5" class="text-center text-muted">No samples found</td></tr>');
+                    }
+                })
+                .fail(function() {
+                    console.error('Failed to load recent samples');
+                });
+            
+            // Load all projects for status chart
+            $.get('/api/projects')
+                .done(function(data) {
+                    updateProjectStatusChart(data.projects || []);
+                })
+                .fail(function() {
+                    console.error('Failed to load projects for status chart');
+                });
+            
+            // Load samples for trends chart
+            $.get('/api/samples?pageSize=100')
+                .done(function(data) {
+                    updateTrendsChart(data.samples || []);
+                })
+                .fail(function() {
+                    console.error('Failed to load samples for trends chart');
+                });
+        }
+
+        function getSyncStatusClass(status) {
+            // Handle both string and numeric status values
+            var statusMap = {
+                0: 'success',  // Synced
+                1: 'warning',  // Queued
+                2: 'warning',  // Syncing
+                3: 'danger',   // Failed
+                4: 'danger'    // Conflict
+            };
+            
+            if (typeof status === 'number') {
+                return statusMap[status] || 'secondary';
+            }
+            
+            switch(status) {
+                case 'Synced': return 'success';
+                case 'Queued': return 'warning';
+                case 'Failed': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        function getSyncStatusText(status) {
+            var statusMap = {
+                0: 'Synced',
+                1: 'Queued',
+                2: 'Syncing',
+                3: 'Failed',
+                4: 'Conflict'
+            };
+            
+            if (typeof status === 'number') {
+                return statusMap[status] || 'Unknown';
+            }
+            
+            return status || 'Unknown';
+        }
+
+        function initializeCharts(statistics) {
+            // Initialize empty charts first
+            var ctx = document.getElementById('sampleTrendsChart').getContext('2d');
+            trendsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'pH',
+                        data: [],
+                        borderColor: 'rgb(75, 192, 192)',
+                        tension: 0.1
+                    }, {
+                        label: 'Temperature (°C)',
+                        data: [],
+                        borderColor: 'rgb(255, 99, 132)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+
+            var ctx2 = document.getElementById('projectStatusChart').getContext('2d');
+            statusChart = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active', 'Planning', 'Completed', 'On Hold'],
+                    datasets: [{
+                        data: [0, 0, 0, 0],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.8)',
+                            'rgba(255, 206, 86, 0.8)',
+                            'rgba(75, 192, 192, 0.8)',
+                            'rgba(255, 99, 132, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateTrendsChart(samples) {
+            console.log('updateTrendsChart called with samples:', samples);
+            if (!trendsChart || !samples || samples.length === 0) {
+                console.log('No trend data available');
+                return;
+            }
+
+            // Group samples by month
+            var monthlyData = {};
+            samples.forEach(function(sample) {
+                console.log('Processing sample:', sample);
+                var date = new Date(sample.timestamp);
+                var monthKey = date.toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+                console.log('Month key:', monthKey, 'pH:', sample.pH, 'temperature:', sample.temperature);
+                
+                if (!monthlyData[monthKey]) {
+                    monthlyData[monthKey] = { ph: [], temp: [] };
+                }
+                
+                if (sample.pH != null) monthlyData[monthKey].ph.push(parseFloat(sample.pH));
+                if (sample.temperature != null) monthlyData[monthKey].temp.push(parseFloat(sample.temperature));
+            });
+            
+            console.log('Monthly data:', monthlyData);
+
+            // Sort months chronologically
+            var sortedMonths = Object.keys(monthlyData).sort(function(a, b) {
+                return new Date(a + ' 1, 2000') - new Date(b + ' 1, 2000');
+            });
+
+            // Calculate averages
+            var phData = sortedMonths.map(function(month) {
+                var values = monthlyData[month].ph;
+                return values.length > 0 ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : null;
+            });
+
+            var tempData = sortedMonths.map(function(month) {
+                var values = monthlyData[month].temp;
+                return values.length > 0 ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : null;
+            });
+
+            // Update chart
+            trendsChart.data.labels = sortedMonths;
+            trendsChart.data.datasets[0].data = phData;
+            trendsChart.data.datasets[1].data = tempData;
+            trendsChart.update();
+        }
+
+        function updateProjectStatusChart(projects) {
+            console.log('updateProjectStatusChart called with projects:', projects);
+            if (!statusChart || !projects || projects.length === 0) {
+                console.log('No project status data available');
+                return;
+            }
+
+            // Define status mapping for enum values (as returned from API)
+            var statusMap = {
+                0: 'Planning',
+                1: 'Active',
+                2: 'OnHold',
+                3: 'Completed',
+                4: 'Cancelled'
+            };
+
+            // Count projects by status
+            var statusCounts = {
+                'Active': 0,
+                'Planning': 0,
+                'Completed': 0,
+                'OnHold': 0,
+                'Cancelled': 0
+            };
+
+            projects.forEach(function(project) {
+                var statusValue = project.status;
+                var statusName = statusMap[statusValue] || 'Unknown';
+                console.log('Project:', project.title, 'Status value:', statusValue, 'Status name:', statusName);
+                if (statusCounts.hasOwnProperty(statusName)) {
+                    statusCounts[statusName]++;
+                }
+            });
+            
+            console.log('Final status counts:', statusCounts);
+
+            // Update chart
+            statusChart.data.datasets[0].data = [
+                statusCounts['Active'],
+                statusCounts['Planning'],
+                statusCounts['Completed'],
+                statusCounts['OnHold']
+            ];
+            statusChart.update();
+            console.log('Chart updated with data:', statusChart.data.datasets[0].data);
+        }
+    </script>
+}

@@ -1,0 +1,366 @@
+@{
+    ViewData["Title"] = "Field Sample Entry";
+    Layout = "~/Views/Shared/_MobileLayout.cshtml";
+}
+
+<div class="container-fluid p-3">
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Water Quality Sample</h4>
+        </div>
+    </div>
+
+    <form id="sampleForm">
+        <!-- Project Selection -->
+        <div class="form-group mb-3">
+            <label for="projectId" class="form-label">Project *</label>
+            <select class="form-select" id="projectId" name="projectId" required>
+                <option value="">Select a project...</option>
+            </select>
+        </div>
+
+        <!-- Location -->
+        <div class="form-group mb-3">
+            <label class="form-label">Location</label>
+            <div class="row">
+                <div class="col-6">
+                    <input type="number" class="form-control" id="latitude" name="latitude" 
+                           placeholder="Latitude" step="any" readonly>
+                </div>
+                <div class="col-6">
+                    <input type="number" class="form-control" id="longitude" name="longitude" 
+                           placeholder="Longitude" step="any" readonly>
+                </div>
+            </div>
+            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="getLocationBtn">
+                <i class="fas fa-map-marker-alt"></i> Get Current Location
+            </button>
+        </div>
+
+        <!-- Water Quality Parameters -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">Water Quality Parameters</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label for="ph" class="form-label">pH (0-14)</label>
+                        <input type="number" class="form-control" id="ph" name="ph" 
+                               min="0" max="14" step="0.1" placeholder="7.0">
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label for="temperature" class="form-label">Temperature (°C)</label>
+                        <input type="number" class="form-control" id="temperature" name="temperature" 
+                               min="-10" max="50" step="0.1" placeholder="20.0">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <label for="turbidity" class="form-label">Turbidity (NTU)</label>
+                        <input type="number" class="form-control" id="turbidity" name="turbidity" 
+                               min="0" max="1000" step="0.1" placeholder="0.0">
+                    </div>
+                    <div class="col-6 mb-3">
+                        <label for="conductivity" class="form-label">Conductivity (μS/cm)</label>
+                        <input type="number" class="form-control" id="conductivity" name="conductivity" 
+                               min="0" max="10000" step="1" placeholder="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group mb-3">
+            <label for="notes" class="form-label">Notes</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                      placeholder="Additional observations, weather conditions, etc."></textarea>
+        </div>
+
+        <!-- Photo Upload -->
+        <div class="form-group mb-3">
+            <label for="photo" class="form-label">Photo (Optional)</label>
+            <input type="file" class="form-control" id="photo" name="photo" accept="image/*" capture="environment">
+            <div class="form-text">Take a photo of the sampling location</div>
+        </div>
+
+        <!-- Sync Status -->
+        <div class="alert alert-info" id="syncStatus" style="display: none;">
+            <i class="fas fa-sync-alt"></i> <span id="syncStatusText">Preparing to sync...</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary btn-lg" id="saveBtn">
+                <i class="fas fa-save"></i> Save Sample
+            </button>
+            <button type="button" class="btn btn-outline-secondary" id="syncBtn" style="display: none;">
+                <i class="fas fa-sync"></i> Sync Now
+            </button>
+        </div>
+    </form>
+
+    <!-- Offline Indicator -->
+    <div class="position-fixed bottom-0 start-0 p-3">
+        <div class="alert alert-warning" id="offlineIndicator" style="display: none;">
+            <i class="fas fa-wifi-slash"></i> Offline - Data will sync when connected
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let isOnline = navigator.onLine;
+        let pendingSamples = [];
+
+        $(document).ready(function() {
+            loadProjects();
+            setupEventHandlers();
+            checkOnlineStatus();
+            
+            // Check online status periodically
+            setInterval(checkOnlineStatus, 5000);
+        });
+
+        function loadProjects() {
+            console.log('Loading projects with status=1...');
+            $.get('/api/projects?status=1') // Get active projects only
+                .done(function(data) {
+                    console.log('Projects API response:', data);
+                    var select = $('#projectId');
+                    select.empty().append('<option value="">Select a project...</option>');
+                    
+                    if (data.projects && data.projects.length > 0) {
+                        data.projects.forEach(function(project) {
+                            console.log('Adding project:', project.title, 'ID:', project.projectId);
+                            select.append(`<option value="${project.projectId}">${project.title}</option>`);
+                        });
+                    } else {
+                        console.log('No projects found in response');
+                    }
+                })
+                .fail(function(xhr, status, error) {
+                    console.error('Failed to load projects:', {xhr: xhr, status: status, error: error});
+                    showAlert('Failed to load projects. Please check your connection.', 'danger');
+                });
+        }
+
+        function setupEventHandlers() {
+            $('#getLocationBtn').click(function() {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        function(position) {
+                            $('#latitude').val(position.coords.latitude.toFixed(6));
+                            $('#longitude').val(position.coords.longitude.toFixed(6));
+                            showAlert('Location captured successfully!', 'success');
+                        },
+                        function(error) {
+                            var errorMsg = 'Failed to get location: ' + error.message;
+                            if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+                                errorMsg += '. Note: Geolocation requires HTTPS on most browsers.';
+                            }
+                            showAlert(errorMsg, 'warning');
+                            // Allow manual input if geolocation fails
+                            $('#latitude, #longitude').removeAttr('readonly');
+                            showAlert('You can now enter coordinates manually', 'info');
+                        },
+                        {
+                            timeout: 10000,
+                            enableHighAccuracy: false
+                        }
+                    );
+                } else {
+                    showAlert('Geolocation is not supported by this browser. You can enter coordinates manually.', 'warning');
+                    $('#latitude, #longitude').removeAttr('readonly');
+                }
+            });
+
+            $('#sampleForm').submit(function(e) {
+                e.preventDefault();
+                saveSample();
+            });
+
+            $('#syncBtn').click(function() {
+                syncPendingSamples();
+            });
+        }
+
+        function saveSample() {
+            var formData = new FormData($('#sampleForm')[0]);
+            var sampleData = {
+                projectId: $('#projectId').val(),
+                timestamp: new Date().toISOString(),
+                latitude: parseFloat($('#latitude').val()) || null,
+                longitude: parseFloat($('#longitude').val()) || null,
+                ph: parseFloat($('#ph').val()) || null,
+                temperature: parseFloat($('#temperature').val()) || null,
+                turbidity: parseFloat($('#turbidity').val()) || null,
+                conductivity: parseFloat($('#conductivity').val()) || null,
+                notes: $('#notes').val(),
+                clientGeneratedId: 'client_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+            };
+
+            if (!sampleData.projectId) {
+                showAlert('Please select a project.', 'danger');
+                return;
+            }
+
+            // Validate required fields
+            if (!sampleData.ph && !sampleData.temperature && !sampleData.turbidity && !sampleData.conductivity) {
+                showAlert('Please enter at least one water quality parameter.', 'danger');
+                return;
+            }
+
+            if (isOnline) {
+                saveSampleOnline(sampleData);
+            } else {
+                saveSampleOffline(sampleData);
+            }
+        }
+
+        function saveSampleOnline(sampleData) {
+            showSyncStatus('Saving sample...', 'info');
+            
+            $.ajax({
+                url: '/api/samples',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(sampleData),
+                success: function(response) {
+                    showAlert('Sample saved successfully!', 'success');
+                    resetForm();
+                    hideSyncStatus();
+                },
+                error: function(xhr) {
+                    console.error('Failed to save sample:', xhr);
+                    // Fallback to offline save
+                    saveSampleOffline(sampleData);
+                }
+            });
+        }
+
+        function saveSampleOffline(sampleData) {
+            // Store in local storage for offline sync
+            var stored = localStorage.getItem('pendingSamples');
+            pendingSamples = stored ? JSON.parse(stored) : [];
+            
+            pendingSamples.push(sampleData);
+            localStorage.setItem('pendingSamples', JSON.stringify(pendingSamples));
+            
+            showAlert('Sample saved offline. Will sync when connected.', 'warning');
+            resetForm();
+            updateSyncButton();
+        }
+
+        function syncPendingSamples() {
+            var stored = localStorage.getItem('pendingSamples');
+            if (!stored) return;
+            
+            pendingSamples = JSON.parse(stored);
+            if (pendingSamples.length === 0) return;
+
+            showSyncStatus(`Syncing ${pendingSamples.length} samples...`, 'info');
+            
+            var syncRequest = {
+                clientId: 'mobile_' + Date.now(),
+                operations: pendingSamples.map(function(sample) {
+                    return {
+                        clientGeneratedId: sample.clientGeneratedId,
+                        entity: 'Sample',
+                        operation: 'create',
+                        payload: sample,
+                        timestamp: new Date().toISOString()
+                    };
+                }),
+                lastSyncedAt: null
+            };
+
+            $.ajax({
+                url: '/api/sync',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(syncRequest),
+                success: function(response) {
+                    var successCount = response.results.filter(r => r.success).length;
+                    var failCount = response.results.length - successCount;
+                    
+                    if (failCount === 0) {
+                        localStorage.removeItem('pendingSamples');
+                        pendingSamples = [];
+                        showAlert(`Successfully synced ${successCount} samples!`, 'success');
+                    } else {
+                        showAlert(`Synced ${successCount} samples, ${failCount} failed.`, 'warning');
+                    }
+                    
+                    hideSyncStatus();
+                    updateSyncButton();
+                },
+                error: function(xhr) {
+                    console.error('Sync failed:', xhr);
+                    showAlert('Sync failed. Samples remain in offline storage.', 'danger');
+                    hideSyncStatus();
+                }
+            });
+        }
+
+        function checkOnlineStatus() {
+            var wasOnline = isOnline;
+            isOnline = navigator.onLine;
+            
+            if (wasOnline !== isOnline) {
+                if (isOnline) {
+                    $('#offlineIndicator').hide();
+                    updateSyncButton();
+                    // Auto-sync when coming back online
+                    if (pendingSamples.length > 0) {
+                        setTimeout(syncPendingSamples, 1000);
+                    }
+                } else {
+                    $('#offlineIndicator').show();
+                }
+            }
+            
+            updateSyncButton();
+        }
+
+        function updateSyncButton() {
+            var stored = localStorage.getItem('pendingSamples');
+            var hasPending = stored && JSON.parse(stored).length > 0;
+            
+            if (hasPending && isOnline) {
+                $('#syncBtn').show();
+            } else {
+                $('#syncBtn').hide();
+            }
+        }
+
+        function resetForm() {
+            $('#sampleForm')[0].reset();
+            $('#latitude, #longitude').val('');
+        }
+
+        function showSyncStatus(message, type) {
+            $('#syncStatusText').text(message);
+            $('#syncStatus').removeClass('alert-info alert-warning alert-danger alert-success')
+                           .addClass('alert-' + type)
+                           .show();
+        }
+
+        function hideSyncStatus() {
+            $('#syncStatus').hide();
+        }
+
+        function showAlert(message, type) {
+            var alert = $(`<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>`);
+            
+            $('.container-fluid').prepend(alert);
+            
+            setTimeout(function() {
+                alert.alert('close');
+            }, 5000);
+        }
+    </script>
+}

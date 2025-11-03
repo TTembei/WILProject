@@ -1,0 +1,142 @@
+@model IEnumerable<object>
+@{
+    ViewData["Title"] = "Events";
+    Layout = "~/Views/Shared/_MobileLayout.cshtml";
+}
+
+<div class="container-fluid p-3">
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Upcoming Events</h4>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No upcoming events.
+        </div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var evt in Model)
+            {
+                var title = evt.GetType().GetProperty("Title")?.GetValue(evt)?.ToString();
+                var description = evt.GetType().GetProperty("Description")?.GetValue(evt)?.ToString();
+                var eventDate = evt.GetType().GetProperty("EventDate")?.GetValue(evt);
+                var meetPoint = evt.GetType().GetProperty("MeetPoint")?.GetValue(evt)?.ToString();
+                var projectTitle = evt.GetType().GetProperty("ProjectTitle")?.GetValue(evt)?.ToString();
+                var isRegistered = (bool)(evt.GetType().GetProperty("IsRegistered")?.GetValue(evt) ?? false);
+                var attendanceCount = (int)(evt.GetType().GetProperty("AttendanceCount")?.GetValue(evt) ?? 0);
+                var eventId = evt.GetType().GetProperty("EventId")?.GetValue(evt);
+                
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">@title</h6>
+                        @if (isRegistered)
+                        {
+                            <span class="badge bg-success">Registered</span>
+                        }
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(projectTitle))
+                    {
+                        <small class="text-muted">Project: @projectTitle</small><br>
+                    }
+                    
+                    @if (eventDate != null && eventDate is DateTime dt)
+                    {
+                        <small class="text-muted">
+                            <i class="fas fa-calendar"></i> @dt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")
+                        </small><br>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(meetPoint))
+                    {
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt"></i> @meetPoint
+                        </small><br>
+                    }
+                    
+                    @if (!string.IsNullOrEmpty(description))
+                    {
+                        <p class="mb-1 mt-2">@description</p>
+                    }
+                    
+                    <small class="text-muted">
+                        <i class="fas fa-users"></i> @attendanceCount registered
+                    </small>
+                    
+                    @if (eventId != null)
+                    {
+                        <div class="mt-2">
+                            @if (!isRegistered)
+                            {
+                                <button class="btn btn-sm btn-primary" onclick="registerForEvent('@eventId')">
+                                    <i class="fas fa-user-plus"></i> Register
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-success" onclick="checkIn('@eventId')">
+                                    <i class="fas fa-check"></i> Check In
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function registerForEvent(eventId) {
+            $.post('/Mobile/RegisterForEvent', { eventId: eventId })
+                .done(function(response) {
+                    if (response.success) {
+                        alert('Successfully registered for event!');
+                        location.reload();
+                    } else {
+                        alert('Failed to register: ' + (response.message || 'Unknown error'));
+                    }
+                })
+                .fail(function() {
+                    alert('Failed to register for event. Please try again.');
+                });
+        }
+        
+        function checkIn(eventId) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        $.post('/Mobile/CheckIn', {
+                            eventId: eventId,
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude
+                        })
+                        .done(function(response) {
+                            if (response.success) {
+                                alert('Successfully checked in!');
+                                location.reload();
+                            } else {
+                                alert('Failed to check in: ' + (response.message || 'Unknown error'));
+                            }
+                        })
+                        .fail(function() {
+                            alert('Failed to check in. Please try again.');
+                        });
+                    },
+                    function(error) {
+                        alert('Failed to get location. Please enable location services.');
+                    }
+                );
+            } else {
+                alert('Location services not available.');
+            }
+        }
+    </script>
+}
+

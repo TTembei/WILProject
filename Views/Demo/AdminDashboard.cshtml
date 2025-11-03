@@ -1,0 +1,131 @@
+@{
+    ViewData["Title"] = "Demo Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">WMVCS Demo Admin Dashboard</h1>
+            <div class="alert alert-info">
+                <strong>Demo Mode:</strong> This is a public demo of the admin dashboard. For full functionality, please <a href="/Identity/Account/Login">login</a> with admin credentials.
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Projects</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Statistics.totalProjects</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-project-diagram fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Active Volunteers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Statistics.activeVolunteers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Field Samples</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Statistics.totalSamples</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-flask fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Pending Sync</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@ViewBag.Statistics.pendingSync</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-sync fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">System Features</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success"></i> User Authentication & Authorization</li>
+                        <li><i class="fas fa-check text-success"></i> Project Management</li>
+                        <li><i class="fas fa-check text-success"></i> Field Data Collection</li>
+                        <li><i class="fas fa-check text-success"></i> Offline Sync Capability</li>
+                        <li><i class="fas fa-check text-success"></i> Mobile Interface</li>
+                        <li><i class="fas fa-check text-success"></i> API Documentation</li>
+                        <li><i class="fas fa-check text-success"></i> Database Integration</li>
+                        <li><i class="fas fa-check text-success"></i> Real-time Notifications</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Access</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/Auth/Login" class="btn btn-primary">Login to Full System</a>
+                        <a href="/swagger" class="btn btn-info">API Documentation</a>
+                        <a href="/Mobile/SampleEntry" class="btn btn-success">Mobile Interface</a>
+                        <a href="/" class="btn btn-secondary">Back to Home</a>
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        <strong>Admin Credentials:</strong><br>
+                        Email: admin@wmvcs.com<br>
+                        Password: Admin@123
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,33 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using WMVCS_ST10484249.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" href="/Mobile/Profile" title="Profile">Hello @User.Identity?.Name!</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-dark" href="/Admin/Dashboard">Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-dark" href="/Mobile/SampleEntry">New Sample</a>
+    </li>
+    <li class="nav-item">
+        <form class="form-inline" asp-controller="Auth" asp-action="Logout" method="post">
+            <button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" href="/api-docs">API Docs</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link text-dark" href="/Mobile/SampleEntry">Mobile App</a>
+    </li>
+}
+</ul>

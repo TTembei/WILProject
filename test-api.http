@@ -1,0 +1,121 @@
+### Test WMVCS API Endpoints
+### Note: All HTTPS endpoints use port 7157
+
+### 0. Debug endpoint - Test with any content type
+POST https://localhost:7157/api/auth/debug-any
+Content-Type: application/json
+
+{
+  "test": "data"
+}
+
+### 0.1. Debug endpoint - Test with JSON content type
+POST https://localhost:7157/api/auth/debug
+Content-Type: application/json
+
+{
+  "test": "data"
+}
+
+### 0.2. Debug endpoint - Test without Content-Type header
+POST https://localhost:7157/api/auth/debug-any
+
+{
+  "test": "data"
+}
+
+### 1. Register a new user
+POST https://localhost:7157/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "password": "Test@123",
+  "confirmPassword": "Test@123",
+  "role": 3,
+  "phone": "+1234567890"
+}
+
+### 2. Login with the registered user
+POST https://localhost:7157/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "john.doe@example.com",
+  "password": "Test@123"
+}
+
+### 3. Get current user info (replace TOKEN with actual token from login response)
+GET https://localhost:7157/api/auth/me
+Authorization: Bearer TOKEN
+
+### 3.1. Logout (replace TOKEN with actual token) - Empty body
+POST https://localhost:7157/api/Auth/logout
+Authorization: Bearer TOKEN
+
+### 3.2. Logout with JSON body (optional refresh token)
+POST https://localhost:7157/api/Auth/logout
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{
+  "refreshToken": "optional-refresh-token"
+}
+
+### 4. Get projects (replace TOKEN with actual token)
+GET https://localhost:7157/api/projects
+Authorization: Bearer TOKEN
+
+### 5. Create a sample (replace TOKEN with actual token and PROJECT_ID with actual project ID)
+POST https://localhost:7157/api/samples
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{
+  "projectId": "PROJECT_ID",
+  "timestamp": "2024-01-20T10:30:00Z",
+  "latitude": -33.9249,
+  "longitude": 18.4241,
+  "ph": 7.2,
+  "temperature": 22.5,
+  "turbidity": 1.5,
+  "conductivity": 150,
+  "notes": "Test sample from API",
+  "clientGeneratedId": "test-sample-001"
+}
+
+### 6. Get admin statistics (Admin token required)
+GET https://localhost:7157/api/admin/statistics
+Authorization: Bearer ADMIN_TOKEN
+
+### 7. Test offline sync
+POST https://localhost:7157/api/sync
+Authorization: Bearer TOKEN
+Content-Type: application/json
+
+{
+  "clientId": "test-client-001",
+  "operations": [
+    {
+      "clientGeneratedId": "offline-sample-001",
+      "entity": "Sample",
+      "operation": "create",
+      "payload": {
+        "projectId": "PROJECT_ID",
+        "volunteerId": "VOLUNTEER_ID",
+        "timestamp": "2024-01-20T11:00:00Z",
+        "latitude": -33.9250,
+        "longitude": 18.4242,
+        "ph": 7.1,
+        "temperature": 23.0,
+        "turbidity": 1.2,
+        "conductivity": 145,
+        "notes": "Offline sample test"
+      },
+      "timestamp": "2024-01-20T11:00:00Z"
+    }
+  ],
+  "lastSyncedAt": null
+}

@@ -1,0 +1,464 @@
+﻿@{
+    ViewData["Title"] = "WMVCS - Watershed Management System";
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+}
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <h1 class="hero-title">Boost Watershed Management</h1>
+                <p class="hero-subtitle">A powerful river monitoring system and volunteer coordination platform supplies watershed managers with the necessary tools for comprehensive data collection and analysis.</p>
+                <div class="hero-buttons mt-5">
+                    <a href="/Auth/Register" class="btn btn-primary-custom btn-lg me-3">
+                        Start A Project
+                    </a>
+                    <a href="tel:+0112345678910" class="btn btn-secondary-custom btn-lg">
+                        Call us for any inquiry +01 1234 5678 910
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=800" alt="Water Quality Testing" class="img-fluid hero-image rounded shadow-lg">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-12 text-center mb-5">
+                <h2 class="section-title">Powerful Features</h2>
+                <p class="section-subtitle">Everything you need to manage watersheds effectively</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Real-Time Monitoring</h3>
+                    <p>Track water quality parameters in real-time with instant alerts and notifications.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Volunteer Coordination</h3>
+                    <p>Manage volunteers, schedule events, and track participation seamlessly.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Mobile App</h3>
+                    <p>Collect data offline and sync automatically when connection is available.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>GPS Tracking</h3>
+                    <p>Automatic location tracking for all sample collections and field observations.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h3>Cloud Sync</h3>
+                    <p>Automatic cloud synchronization ensures your data is always backed up.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h3>Advanced Analytics</h3>
+                    <p>Comprehensive reports and analytics to make data-driven decisions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Image Gallery Section -->
+<section class="gallery-section">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=600" alt="Field Data Collection" class="img-fluid rounded shadow">
+                    <div class="overlay">
+                        <h4>Field Data Collection</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=600" alt="Volunteer Activities" class="img-fluid rounded shadow">
+                    <div class="overlay">
+                        <h4>Volunteer Activities</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=600" alt="Data Analysis" class="img-fluid rounded shadow">
+                    <div class="overlay">
+                        <h4>Data Analysis</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=600" alt="River Monitoring" class="img-fluid rounded shadow">
+                    <div class="overlay">
+                        <h4>River Monitoring</h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=600" alt="Team Collaboration" class="img-fluid rounded shadow">
+                    <div class="overlay">
+                        <h4>Team Collaboration</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Download Section -->
+<section id="download" class="download-section">
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h2 class="section-title-white mb-4">Ready to Start?</h2>
+                <p class="section-subtitle-white mb-5">Download our mobile app or register to get started with web access.</p>
+                <div class="download-buttons">
+                    <a href="/Auth/Register" class="btn btn-primary-custom btn-lg me-3 mb-3" style="min-width: 200px;">
+                        <i class="fas fa-user-plus fa-2x me-2"></i>
+                        <div>
+                            <small>Get Started</small><br>
+                            <strong>Register Now</strong>
+                        </div>
+                    </a>
+                    <a href="/Mobile/SampleEntry" class="btn btn-secondary-custom btn-lg me-3 mb-3" style="min-width: 200px;">
+                        <i class="fas fa-mobile-alt fa-2x me-2"></i>
+                        <div>
+                            <small>Try</small><br>
+                            <strong>Mobile Interface</strong>
+                        </div>
+                    </a>
+                </div>
+                <p class="mt-4">
+                    <a href="/Auth/Login" class="text-decoration-none" style="color: rgba(255,255,255,0.8);">Already have an account? Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container py-5">
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="stat-number">50K+</div>
+                <div class="stat-label">Water Samples</div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-number">1,200+</div>
+                <div class="stat-label">Volunteers</div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-number">250+</div>
+                <div class="stat-label">Projects</div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-number">95%</div>
+                <div class="stat-label">Satisfaction</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Hero Section */
+    .hero-section {
+        position: relative;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 50%, #2c5f8f 100%);
+        color: white;
+        overflow: hidden;
+        padding: 120px 0 80px;
+    }
+    
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        line-height: 1.2;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+        line-height: 1.8;
+        font-weight: 300;
+    }
+    
+    .hero-image {
+        max-width: 100%;
+        height: auto;
+        border-radius: 20px;
+        transition: transform 0.3s ease;
+    }
+    
+    .hero-image:hover {
+        transform: scale(1.02);
+    }
+    
+    .hero-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .btn-primary-custom {
+        background: white;
+        border: none;
+        color: #357abd;
+        padding: 15px 40px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary-custom:hover {
+        background: #f0f0f0;
+        color: #2c5f8f;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    .btn-secondary-custom {
+        background: rgba(255, 255, 255, 0.2);
+        border: 2px solid white;
+        color: white;
+        padding: 15px 30px;
+        font-weight: 600;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+    
+    .btn-secondary-custom:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    
+    /* Features Section */
+    .features-section {
+        padding: 80px 0;
+        background: #f8f9fa;
+    }
+    
+    .section-title {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 1rem;
+    }
+    
+    .section-subtitle {
+        font-size: 1.2rem;
+        color: #666;
+    }
+    
+    .feature-card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 15px;
+        text-align: center;
+        transition: all 0.3s ease;
+        height: 100%;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 20px;
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+    }
+    
+    .feature-card h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .feature-card p {
+        color: #666;
+        line-height: 1.8;
+    }
+    
+    /* Gallery Section */
+    .gallery-section {
+        padding: 80px 0;
+        background: white;
+    }
+    
+    .gallery-item {
+        position: relative;
+        overflow: hidden;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+    
+    .gallery-item:hover {
+        transform: scale(1.02);
+    }
+    
+    .gallery-item img {
+        width: 100%;
+        height: 300px;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+    
+    .gallery-item:hover img {
+        transform: scale(1.1);
+    }
+    
+    .gallery-item .overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        color: white;
+        padding: 30px 20px 20px;
+        transform: translateY(100%);
+        transition: transform 0.3s ease;
+    }
+    
+    .gallery-item:hover .overlay {
+        transform: translateY(0);
+    }
+    
+    .gallery-item .overlay h4 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+    
+    /* Download Section */
+    .download-section {
+        padding: 100px 0;
+        background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+        color: white;
+    }
+    
+    .section-title-white {
+        font-size: 3rem;
+        font-weight: 700;
+        color: white;
+        margin-bottom: 1rem;
+    }
+    
+    .section-subtitle-white {
+        font-size: 1.2rem;
+        color: rgba(255, 255, 255, 0.95);
+    }
+    
+    .download-buttons .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 25px 40px;
+        border-radius: 50px;
+        font-size: 1.1rem;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #357abd 0%, #2c5f8f 100%);
+    }
+    
+    .stat-number {
+        font-size: 4rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: white;
+    }
+    
+    .stat-label {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        color: white;
+        font-weight: 500;
+    }
+    
+    @@media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .hero-subtitle {
+            font-size: 1rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+        }
+        
+        .btn-primary-custom,
+        .btn-secondary-custom {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .hero-buttons {
+            flex-direction: column;
+        }
+    }
+</style>

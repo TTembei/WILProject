@@ -1,0 +1,261 @@
+@{
+    ViewData["Title"] = "Sync Status";
+    Layout = "~/Views/Shared/_MobileLayout.cshtml";
+}
+
+<div class="container-fluid p-3">
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">Sync Status</h4>
+        </div>
+    </div>
+
+    <!-- Sync Statistics -->
+    <div class="row mb-3">
+        <div class="col-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                    <h5 class="card-title" id="pendingCount">-</h5>
+                    <p class="card-text text-muted">Pending Sync</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h5 class="card-title" id="syncedCount">-</h5>
+                    <p class="card-text text-muted">Synced Today</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sync Status Card -->
+    <div class="card mb-3">
+        <div class="card-header">
+            <h6 class="mb-0">Connection Status</h6>
+        </div>
+        <div class="card-body">
+            <div class="d-flex align-items-center">
+                <div id="onlineIndicator" class="me-3">
+                    <i class="fas fa-wifi fa-2x text-success" id="onlineIcon"></i>
+                    <i class="fas fa-wifi-slash fa-2x text-danger" id="offlineIcon" style="display: none;"></i>
+                </div>
+                <div>
+                    <h6 id="connectionStatus">Connected</h6>
+                    <small class="text-muted" id="lastSyncTime">Never</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Samples -->
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Pending Samples</h6>
+            <button type="button" class="btn btn-sm btn-primary" onclick="syncNow()">
+                <i class="fas fa-sync"></i> Sync Now
+            </button>
+        </div>
+        <div class="card-body p-0">
+            <div id="pendingList" class="list-group list-group-flush">
+                <div class="list-group-item text-center text-muted" id="noPending">
+                    No pending samples
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sync History -->
+    <div class="card">
+        <div class="card-header">
+            <h6 class="mb-0">Recent Activity</h6>
+        </div>
+        <div class="card-body p-0">
+            <div id="activityList" class="list-group list-group-flush">
+                <div class="list-group-item text-center text-muted" id="noActivity">
+                    No recent activity
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let isOnline = navigator.onLine;
+        let pendingSamples = [];
+
+        $(document).ready(function() {
+            loadSyncStatus();
+            updateOnlineIndicator();
+            
+            // Check online status periodically
+            setInterval(checkOnlineStatus, 5000);
+            
+            // Auto-sync when coming back online
+            setInterval(checkAutoSync, 10000);
+        });
+
+        function loadSyncStatus() {
+            // Get pending samples from localStorage
+            var stored = localStorage.getItem('pendingSamples');
+            pendingSamples = stored ? JSON.parse(stored) : [];
+            
+            updatePendingCount();
+            displayPendingSamples();
+        }
+
+        function updatePendingCount() {
+            $('#pendingCount').text(pendingSamples.length);
+            $('#syncedCount').text('-'); // Could load from API
+        }
+
+        function displayPendingSamples() {
+            var container = $('#pendingList');
+            container.empty();
+            
+            if (pendingSamples.length === 0) {
+                container.append('<div class="list-group-item text-center text-muted" id="noPending">No pending samples</div>');
+                return;
+            }
+            
+            pendingSamples.forEach(function(sample, index) {
+                var item = $('<div class="list-group-item"></div>');
+                var timestamp = sample.timestamp ? new Date(sample.timestamp).toLocaleString() : 'Unknown';
+                item.html(`
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="mb-1">Sample ${index + 1}</h6>
+                            <small class="text-muted">${timestamp}</small>
+                            ${sample.projectId ? '<br><small class="text-muted">Project: ' + sample.projectId.substring(0, 8) + '...</small>' : ''}
+                        </div>
+                        <div>
+                            <button class="btn btn-sm btn-outline-danger" onclick="removeSample(${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                `);
+                container.append(item);
+            });
+        }
+
+        function removeSample(index) {
+            if (confirm('Are you sure you want to remove this sample?')) {
+                pendingSamples.splice(index, 1);
+                localStorage.setItem('pendingSamples', JSON.stringify(pendingSamples));
+                updatePendingCount();
+                displayPendingSamples();
+            }
+        }
+
+        function syncNow() {
+            if (pendingSamples.length === 0) {
+                showAlert('No pending samples to sync', 'info');
+                return;
+            }
+            
+            if (!isOnline) {
+                showAlert('You are currently offline. Please connect to the internet to sync.', 'warning');
+                return;
+            }
+            
+            showAlert('Syncing samples...', 'info');
+            
+            var syncRequest = {
+                clientId: 'mobile_' + Date.now(),
+                operations: pendingSamples.map(function(sample) {
+                    return {
+                        clientGeneratedId: sample.clientGeneratedId,
+                        entity: 'Sample',
+                        operation: 'create',
+                        payload: sample,
+                        timestamp: new Date().toISOString()
+                    };
+                }),
+                lastSyncedAt: null
+            };
+
+            $.ajax({
+                url: '/api/sync',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(syncRequest),
+                success: function(response) {
+                    var successCount = response.results ? response.results.filter(r => r.success).length : 0;
+                    var failCount = response.results ? response.results.length - successCount : 0;
+                    
+                    if (failCount === 0) {
+                        localStorage.removeItem('pendingSamples');
+                        pendingSamples = [];
+                        updatePendingCount();
+                        displayPendingSamples();
+                        showAlert('Successfully synced all samples!', 'success');
+                    } else {
+                        showAlert(`Synced ${successCount} samples, ${failCount} failed.`, 'warning');
+                    }
+                    
+                    updateLastSyncTime();
+                },
+                error: function(xhr) {
+                    console.error('Sync failed:', xhr);
+                    showAlert('Sync failed. Please try again.', 'danger');
+                }
+            });
+        }
+
+        function checkOnlineStatus() {
+            var wasOnline = isOnline;
+            isOnline = navigator.onLine;
+            
+            if (wasOnline !== isOnline) {
+                updateOnlineIndicator();
+                if (isOnline && pendingSamples.length > 0) {
+                    showAlert('Connection restored! Ready to sync.', 'success');
+                }
+            }
+        }
+
+        function updateOnlineIndicator() {
+            if (isOnline) {
+                $('#onlineIcon').show();
+                $('#offlineIcon').hide();
+                $('#connectionStatus').text('Connected');
+                $('#connectionStatus').removeClass('text-danger').addClass('text-success');
+            } else {
+                $('#onlineIcon').hide();
+                $('#offlineIcon').show();
+                $('#connectionStatus').text('Offline');
+                $('#connectionStatus').removeClass('text-success').addClass('text-danger');
+            }
+        }
+
+        function checkAutoSync() {
+            if (isOnline && pendingSamples.length > 0) {
+                // Auto-sync pending samples when back online
+                syncNow();
+            }
+        }
+
+        function updateLastSyncTime() {
+            var now = new Date().toLocaleTimeString();
+            $('#lastSyncTime').text('Last sync: ' + now);
+        }
+
+        function showAlert(message, type) {
+            // Use global sync status if available, otherwise create simple alert
+            if (window.showGlobalSyncStatus) {
+                window.showGlobalSyncStatus(message);
+                setTimeout(function() {
+                    window.hideGlobalSyncStatus();
+                }, 3000);
+            } else {
+                alert(message);
+            }
+        }
+    </script>
+}
+

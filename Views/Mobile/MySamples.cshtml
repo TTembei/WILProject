@@ -1,0 +1,91 @@
+@model IEnumerable<object>
+@{
+    ViewData["Title"] = "My Samples";
+    Layout = "~/Views/Shared/_MobileLayout.cshtml";
+}
+
+<div class="container-fluid p-3">
+    <div class="row">
+        <div class="col-12">
+            <h4 class="mb-3">My Samples</h4>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No samples found. <a href="/Mobile/SampleEntry">Create your first sample</a>
+        </div>
+    }
+    else
+    {
+        <div class="list-group">
+            @foreach (var sample in Model)
+            {
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1">
+                            @if (sample.GetType().GetProperty("Title")?.GetValue(sample) != null)
+                            {
+                                @sample.GetType().GetProperty("Title")?.GetValue(sample)
+                            }
+                        </h6>
+                        <small class="text-muted">
+                            @{
+                                var timestampProp = sample.GetType().GetProperty("Timestamp");
+                                var timestampVal = timestampProp?.GetValue(sample);
+                                if (timestampVal != null && timestampVal is DateTime dt)
+                                {
+                                    <text>@dt.ToLocalTime().ToString("MMM dd, HH:mm")</text>
+                                }
+                            }
+                        </small>
+                    </div>
+                    
+                    <div class="row mt-2">
+                        @if (sample.GetType().GetProperty("PH")?.GetValue(sample) != null)
+                        {
+                            <div class="col-4">
+                                <small class="text-muted">pH:</small>
+                                <strong>@sample.GetType().GetProperty("PH")?.GetValue(sample)</strong>
+                            </div>
+                        }
+                        @if (sample.GetType().GetProperty("Temperature")?.GetValue(sample) != null)
+                        {
+                            <div class="col-4">
+                                <small class="text-muted">Temp:</small>
+                                <strong>@sample.GetType().GetProperty("Temperature")?.GetValue(sample)°C</strong>
+                            </div>
+                        }
+                        @if (sample.GetType().GetProperty("Turbidity")?.GetValue(sample) != null)
+                        {
+                            <div class="col-4">
+                                <small class="text-muted">Turb:</small>
+                                <strong>@sample.GetType().GetProperty("Turbidity")?.GetValue(sample)</strong>
+                            </div>
+                        }
+                    </div>
+                    
+                    @if (sample.GetType().GetProperty("Notes")?.GetValue(sample) != null && !string.IsNullOrEmpty(sample.GetType().GetProperty("Notes")?.GetValue(sample)?.ToString()))
+                    {
+                        <p class="mb-1 mt-2">@sample.GetType().GetProperty("Notes")?.GetValue(sample)</p>
+                    }
+                    
+                    <small class="badge bg-success">Synced</small>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Auto-refresh every 30 seconds if on this page
+            setInterval(function() {
+                location.reload();
+            }, 30000);
+        });
+    </script>
+}
+

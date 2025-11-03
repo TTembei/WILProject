@@ -1,0 +1,366 @@
+@{
+    ViewData["Title"] = "Reports & Analytics";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Reports & Analytics</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="exportReport('csv')">
+                <i class="fas fa-file-csv"></i> Export CSV
+            </button>
+            <button type="button" class="btn btn-outline-secondary" onclick="exportReport('pdf')">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="generateReport()">
+            <i class="fas fa-chart-line"></i> Generate Report
+        </button>
+    </div>
+</div>
+
+<!-- Report Filters -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Report Filters</h6>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <label for="reportType" class="form-label">Report Type</label>
+                <select class="form-select" id="reportType">
+                    <option value="summary">Summary Report</option>
+                    <option value="water-quality">Water Quality Analysis</option>
+                    <option value="project-status">Project Status</option>
+                    <option value="volunteer-activity">Volunteer Activity</option>
+                    <option value="sync-status">Sync Status</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="dateFrom" class="form-label">From Date</label>
+                <input type="date" class="form-control" id="dateFrom" value="@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-md-3">
+                <label for="dateTo" class="form-label">To Date</label>
+                <input type="date" class="form-control" id="dateTo" value="@DateTime.Now.ToString("yyyy-MM-dd")">
+            </div>
+            <div class="col-md-3">
+                <label for="projectFilter" class="form-label">Project</label>
+                <select class="form-select" id="projectFilter">
+                    <option value="">All Projects</option>
+                </select>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-12">
+                <button type="button" class="btn btn-primary" onclick="loadReport()">
+                    <i class="fas fa-search"></i> Generate Report
+                </button>
+                <button type="button" class="btn btn-outline-secondary" onclick="clearFilters()">
+                    <i class="fas fa-times"></i> Clear Filters
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Content -->
+<div class="row">
+    <!-- Summary Statistics -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Summary Statistics</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h3 text-primary" id="totalSamplesReport">-</div>
+                            <div class="text-muted">Total Samples</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h3 text-success" id="uniqueVolunteersReport">-</div>
+                            <div class="text-muted">Unique Volunteers</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h3 text-info" id="projectsReport">-</div>
+                            <div class="text-muted">Projects</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h3 text-warning" id="avgPhReport">-</div>
+                            <div class="text-muted">Avg pH</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Water Quality Chart -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Water Quality Trends</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="waterQualityChart" width="100%" height="40"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Quick Stats</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Average Temperature</span>
+                        <span class="text-primary" id="avgTemp">-</span>
+                    </div>
+                    <div class="progress mt-1" style="height: 8px;">
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: 0%" id="tempProgress"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Average Turbidity</span>
+                        <span class="text-success" id="avgTurbidity">-</span>
+                    </div>
+                    <div class="progress mt-1" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: 0%" id="turbidityProgress"></div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Average Conductivity</span>
+                        <span class="text-info" id="avgConductivity">-</span>
+                    </div>
+                    <div class="progress mt-1" style="height: 8px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: 0%" id="conductivityProgress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Projects -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top Projects</h6>
+            </div>
+            <div class="card-body">
+                <div id="topProjectsList">
+                    <!-- Data will be loaded via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Report Table -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Detailed Report Data</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="reportTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Project</th>
+                        <th>Volunteer</th>
+                        <th>pH</th>
+                        <th>Temperature</th>
+                        <th>Turbidity</th>
+                        <th>Conductivity</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be loaded via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let waterQualityChart = null;
+
+        $(document).ready(function() {
+            loadProjects();
+            loadReport();
+        });
+
+        function loadProjects() {
+            $.get('/api/projects')
+                .done(function(data) {
+                    var select = $('#projectFilter');
+                    data.projects.forEach(function(project) {
+                        select.append('<option value="' + project.projectId + '">' + project.title + '</option>');
+                    });
+                })
+                .fail(function() {
+                    console.error('Failed to load projects');
+                });
+        }
+
+        function loadReport() {
+            var filters = getReportFilters();
+            var reportType = $('#reportType').val();
+            
+            // Load summary report
+            $.get('/api/admin/reports/summary', filters)
+                .done(function(data) {
+                    updateSummaryStats(data);
+                    updateDetailedTable(data);
+                    updateCharts(data);
+                })
+                .fail(function() {
+                    console.error('Failed to load report');
+                });
+        }
+
+        function getReportFilters() {
+            return {
+                startDate: $('#dateFrom').val(),
+                endDate: $('#dateTo').val(),
+                projectId: $('#projectFilter').val() || null
+            };
+        }
+
+        function updateSummaryStats(data) {
+            $('#totalSamplesReport').text(data.totalSamples || 0);
+            $('#uniqueVolunteersReport').text(data.uniqueVolunteers || 0);
+            $('#projectsReport').text(data.projects || 0);
+            $('#avgPhReport').text(data.averagePH ? data.averagePH.toFixed(2) : '-');
+            $('#avgTemp').text(data.averageTemperature ? data.averageTemperature.toFixed(1) + '°C' : '-');
+            $('#avgTurbidity').text(data.averageTurbidity ? data.averageTurbidity.toFixed(1) + ' NTU' : '-');
+            $('#avgConductivity').text(data.averageConductivity ? data.averageConductivity.toFixed(0) + ' μS/cm' : '-');
+            
+            // Update progress bars
+            updateProgressBar('tempProgress', data.averageTemperature, 30);
+            updateProgressBar('turbidityProgress', data.averageTurbidity, 50);
+            updateProgressBar('conductivityProgress', data.averageConductivity, 1000);
+        }
+
+        function updateProgressBar(elementId, value, max) {
+            if (value && max) {
+                var percentage = Math.min((value / max) * 100, 100);
+                $('#' + elementId).css('width', percentage + '%');
+            }
+        }
+
+        function updateDetailedTable(data) {
+            // This would typically load detailed data from the API
+            var tbody = $('#reportTable tbody');
+            tbody.empty();
+            
+            // Sample data - in real implementation, this would come from the API
+            var sampleData = [
+                { date: '2024-01-15', project: 'River Monitoring', volunteer: 'John Doe', ph: 7.2, temp: 22.5, turbidity: 15.3, conductivity: 450, location: '40.7128, -74.0060' },
+                { date: '2024-01-14', project: 'Lake Assessment', volunteer: 'Jane Smith', ph: 6.8, temp: 20.1, turbidity: 12.7, conductivity: 380, location: '40.7589, -73.9851' }
+            ];
+            
+            sampleData.forEach(function(row) {
+                var tr = $('<tr>');
+                tr.append('<td>' + row.date + '</td>');
+                tr.append('<td>' + row.project + '</td>');
+                tr.append('<td>' + row.volunteer + '</td>');
+                tr.append('<td>' + row.ph + '</td>');
+                tr.append('<td>' + row.temp + '°C</td>');
+                tr.append('<td>' + row.turbidity + ' NTU</td>');
+                tr.append('<td>' + row.conductivity + ' μS/cm</td>');
+                tr.append('<td>' + row.location + '</td>');
+                tbody.append(tr);
+            });
+        }
+
+        function updateCharts(data) {
+            if (waterQualityChart) {
+                waterQualityChart.destroy();
+            }
+            
+            var ctx = document.getElementById('waterQualityChart').getContext('2d');
+            waterQualityChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'pH',
+                        data: [7.2, 7.1, 7.3, 7.0, 7.4, 7.2],
+                        borderColor: 'rgb(75, 192, 192)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                        tension: 0.1
+                    }, {
+                        label: 'Temperature (°C)',
+                        data: [22, 23, 21, 24, 20, 22],
+                        borderColor: 'rgb(255, 99, 132)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                        tension: 0.1
+                    }, {
+                        label: 'Turbidity (NTU)',
+                        data: [15, 18, 12, 20, 16, 14],
+                        borderColor: 'rgb(54, 162, 235)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateReport() {
+            loadReport();
+            showAlert('Report generated successfully!', 'success');
+        }
+
+        function exportReport(format) {
+            var filters = getReportFilters();
+            var url = '/api/admin/export/' + format + '?' + $.param(filters);
+            window.open(url, '_blank');
+        }
+
+        function clearFilters() {
+            $('#dateFrom').val('@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")');
+            $('#dateTo').val('@DateTime.Now.ToString("yyyy-MM-dd")');
+            $('#projectFilter').val('');
+            $('#reportType').val('summary');
+        }
+
+        function showAlert(message, type) {
+            var alertHtml = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+                message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                '</div>';
+            $('.main-content').prepend(alertHtml);
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    </script>
+}

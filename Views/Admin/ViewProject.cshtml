@@ -1,0 +1,113 @@
+@model WMVCS_ST10484249.Models.Project
+@{
+    ViewData["Title"] = "Project Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Project Details</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="@Url.Action("EditProject", "Admin", new { id = Model.ProjectId })" class="btn btn-primary me-2">
+            <i class="fas fa-edit"></i> Edit
+        </a>
+        <a href="@Url.Action("Projects", "Admin")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Projects
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Project Information</h6>
+            </div>
+            <div class="card-body">
+                <h4>@Model.Title</h4>
+                <p class="text-muted">
+                    <span class="badge bg-@(Model.Status == WMVCS_ST10484249.Models.ProjectStatus.Active ? "success" : Model.Status == WMVCS_ST10484249.Models.ProjectStatus.Completed ? "info" : "warning")">
+                        @Model.Status
+                    </span>
+                </p>
+                
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="mb-3">
+                        <h6>Description</h6>
+                        <p>@Model.Description</p>
+                    </div>
+                }
+                
+                @if (!string.IsNullOrEmpty(Model.Objectives))
+                {
+                    <div class="mb-3">
+                        <h6>Objectives</h6>
+                        <p>@Model.Objectives</p>
+                    </div>
+                }
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Start Date:</strong> @(Model.StartDate?.ToString("MM/dd/yyyy") ?? "Not set")
+                    </div>
+                    <div class="col-md-6">
+                        <strong>End Date:</strong> @(Model.EndDate?.ToString("MM/dd/yyyy") ?? "Not set")
+                    </div>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(Model.Location))
+                {
+                    <div class="mb-3">
+                        <strong>Location:</strong> @Model.Location
+                    </div>
+                }
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>Created By:</strong> @($"{Model.CreatedByUser?.FirstName} {Model.CreatedByUser?.LastName}")
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Created At:</strong> @Model.CreatedAt.ToString("MM/dd/yyyy HH:mm")
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Statistics</h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Events:</strong> <span class="badge bg-info">@Model.Events.Count</span>
+                </div>
+                <div class="mb-3">
+                    <strong>Samples:</strong> <span class="badge bg-success">@Model.Samples.Count</span>
+                </div>
+            </div>
+        </div>
+        
+        @if (Model.Events.Any())
+        {
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Events</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        @foreach (var evt in Model.Events.OrderByDescending(e => e.EventDate).Take(5))
+                        {
+                            <li class="mb-2">
+                                <strong>@evt.Title</strong><br>
+                                <small class="text-muted">@evt.EventDate.ToString("MM/dd/yyyy")</small>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+

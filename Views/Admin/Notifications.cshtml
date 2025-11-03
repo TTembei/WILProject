@@ -1,0 +1,408 @@
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Notifications & Alerts</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <button type="button" class="btn btn-outline-secondary" onclick="markAllAsRead()">
+                <i class="fas fa-check-double"></i> Mark All Read
+            </button>
+            <button type="button" class="btn btn-outline-warning" onclick="clearOldNotifications()">
+                <i class="fas fa-trash"></i> Clear Old
+            </button>
+        </div>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createNotificationModal">
+            <i class="fas fa-plus"></i> New Notification
+        </button>
+    </div>
+</div>
+
+<!-- Notification Statistics -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Notifications</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="totalNotifications">-</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-bell fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Unread</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="unreadNotifications">-</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-exclamation-circle fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">System Alerts</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="systemAlerts">-</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-cog fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Sync Alerts</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800" id="syncAlerts">-</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-sync fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Real-time Status -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Real-time Status</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <div class="spinner-border text-success" role="status" id="notificationSpinner" style="display: none;">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <i class="fas fa-broadcast-tower fa-2x text-success" id="notificationIcon"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">Notification Service</h6>
+                                <p class="text-muted mb-0" id="notificationStatusText">Active</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-wifi fa-2x text-success" id="connectionIcon"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">WebSocket Connection</h6>
+                                <p class="text-muted mb-0" id="connectionStatusText">Connected</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-clock fa-2x text-info" id="lastUpdateIcon"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <h6 class="mb-1">Last Update</h6>
+                                <p class="text-muted mb-0" id="lastUpdateText">Just now</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications List -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Recent Notifications</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="notificationsTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Title</th>
+                        <th>Message</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data will be loaded via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- System Alerts -->
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">System Alerts</h6>
+    </div>
+    <div class="card-body">
+        <div id="systemAlertsList">
+            <!-- Alerts will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<!-- Create Notification Modal -->
+<div class="modal fade" id="createNotificationModal" tabindex="-1" aria-labelledby="createNotificationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createNotificationModalLabel">Create New Notification</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="createNotificationForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notificationType" class="form-label">Type</label>
+                                <select class="form-select" id="notificationType" required>
+                                    <option value="">Select Type</option>
+                                    <option value="info">Information</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="error">Error</option>
+                                    <option value="success">Success</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notificationPriority" class="form-label">Priority</label>
+                                <select class="form-select" id="notificationPriority" required>
+                                    <option value="">Select Priority</option>
+                                    <option value="low">Low</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="high">High</option>
+                                    <option value="critical">Critical</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationTitle" class="form-label">Title *</label>
+                        <input type="text" class="form-control" id="notificationTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationMessage" class="form-label">Message *</label>
+                        <textarea class="form-control" id="notificationMessage" rows="4" required></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notificationRecipients" class="form-label">Recipients</label>
+                        <select class="form-select" id="notificationRecipients" multiple>
+                            <option value="all">All Users</option>
+                            <option value="admins">Admins Only</option>
+                            <option value="volunteers">Volunteers Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Send Notification</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadNotifications();
+            loadNotificationStatistics();
+            loadSystemAlerts();
+            
+            $('#createNotificationForm').on('submit', function(e) {
+                e.preventDefault();
+                createNotification();
+            });
+            
+            // Simulate real-time updates
+            setInterval(loadNotifications, 30000);
+        });
+
+        function loadNotifications() {
+            // Simulate loading notifications
+            var notifications = [
+                {
+                    id: 1,
+                    type: 'warning',
+                    title: 'Sync Failed',
+                    message: 'Sample sync failed for 3 samples from John Doe',
+                    priority: 'high',
+                    status: 'unread',
+                    created: new Date().toISOString()
+                },
+                {
+                    id: 2,
+                    type: 'info',
+                    title: 'New Project Created',
+                    message: 'Water Quality Monitoring 2024 project has been created',
+                    priority: 'medium',
+                    status: 'read',
+                    created: new Date(Date.now() - 3600000).toISOString()
+                },
+                {
+                    id: 3,
+                    type: 'success',
+                    title: 'Batch Sync Completed',
+                    message: '15 samples successfully synced from mobile devices',
+                    priority: 'low',
+                    status: 'read',
+                    created: new Date(Date.now() - 7200000).toISOString()
+                }
+            ];
+            
+            var tbody = $('#notificationsTable tbody');
+            tbody.empty();
+            
+            notifications.forEach(function(notification) {
+                var row = $('<tr>');
+                row.append('<td><span class="badge bg-' + getTypeClass(notification.type) + '">' + notification.type.toUpperCase() + '</span></td>');
+                row.append('<td><strong>' + notification.title + '</strong></td>');
+                row.append('<td>' + notification.message + '</td>');
+                row.append('<td><span class="badge bg-' + getPriorityClass(notification.priority) + '">' + notification.priority.toUpperCase() + '</span></td>');
+                row.append('<td><span class="badge bg-' + (notification.status === 'unread' ? 'warning' : 'success') + '">' + notification.status.toUpperCase() + '</span></td>');
+                row.append('<td>' + new Date(notification.created).toLocaleString() + '</td>');
+                row.append('<td><div class="btn-group btn-group-sm"><button class="btn btn-outline-primary btn-sm" onclick="viewNotification(' + notification.id + ')"><i class="fas fa-eye"></i></button><button class="btn btn-outline-' + (notification.status === 'unread' ? 'success' : 'secondary') + ' btn-sm" onclick="toggleNotificationStatus(' + notification.id + ')"><i class="fas fa-' + (notification.status === 'unread' ? 'check' : 'undo') + '"></i></button></div></td>');
+                tbody.append(row);
+            });
+        }
+
+        function loadNotificationStatistics() {
+            // Simulate statistics
+            $('#totalNotifications').text(25);
+            $('#unreadNotifications').text(3);
+            $('#systemAlerts').text(2);
+            $('#syncAlerts').text(1);
+        }
+
+        function loadSystemAlerts() {
+            var alerts = [
+                {
+                    type: 'warning',
+                    message: 'Database connection pool is at 80% capacity',
+                    time: '2 minutes ago'
+                },
+                {
+                    type: 'info',
+                    message: 'Scheduled maintenance window: Sunday 2:00 AM - 4:00 AM',
+                    time: '1 hour ago'
+                }
+            ];
+            
+            var container = $('#systemAlertsList');
+            container.empty();
+            
+            alerts.forEach(function(alert) {
+                var alertHtml = '<div class="alert alert-' + alert.type + ' alert-dismissible fade show" role="alert">' +
+                    alert.message +
+                    '<small class="text-muted d-block mt-1">' + alert.time + '</small>' +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                    '</div>';
+                container.append(alertHtml);
+            });
+        }
+
+        function getTypeClass(type) {
+            switch(type) {
+                case 'info': return 'info';
+                case 'warning': return 'warning';
+                case 'error': return 'danger';
+                case 'success': return 'success';
+                default: return 'secondary';
+            }
+        }
+
+        function getPriorityClass(priority) {
+            switch(priority) {
+                case 'low': return 'secondary';
+                case 'medium': return 'info';
+                case 'high': return 'warning';
+                case 'critical': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        function createNotification() {
+            var notificationData = {
+                type: $('#notificationType').val(),
+                priority: $('#notificationPriority').val(),
+                title: $('#notificationTitle').val(),
+                message: $('#notificationMessage').val(),
+                recipients: $('#notificationRecipients').val()
+            };
+
+            // Simulate API call
+            $('#createNotificationModal').modal('hide');
+            $('#createNotificationForm')[0].reset();
+            loadNotifications();
+            showAlert('Notification sent successfully!', 'success');
+        }
+
+        function viewNotification(notificationId) {
+            showAlert('View notification details for ID: ' + notificationId, 'info');
+        }
+
+        function toggleNotificationStatus(notificationId) {
+            showAlert('Notification status toggled for ID: ' + notificationId, 'success');
+            loadNotifications();
+        }
+
+        function markAllAsRead() {
+            if (confirm('Are you sure you want to mark all notifications as read?')) {
+                showAlert('All notifications marked as read!', 'success');
+                loadNotifications();
+            }
+        }
+
+        function clearOldNotifications() {
+            if (confirm('Are you sure you want to clear old notifications?')) {
+                showAlert('Old notifications cleared!', 'success');
+                loadNotifications();
+            }
+        }
+
+        function showAlert(message, type) {
+            var alertHtml = '<div class="alert alert-' + type + ' alert-dismissible fade show" role="alert">' +
+                message +
+                '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                '</div>';
+            $('.main-content').prepend(alertHtml);
+            setTimeout(function() {
+                $('.alert').fadeOut();
+            }, 5000);
+        }
+    </script>
+}

@@ -1,0 +1,92 @@
+@{
+    ViewData["Title"] = "Authentication Test";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    <h1>Authentication Test Page</h1>
+    
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Public Endpoint Test</h5>
+                </div>
+                <div class="card-body">
+                    <p>This endpoint should work without authentication.</p>
+                    <button id="testPublic" class="btn btn-primary">Test Public Endpoint</button>
+                    <div id="publicResult" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Protected Endpoint Test</h5>
+                </div>
+                <div class="card-body">
+                    <p>This endpoint requires authentication.</p>
+                    <button id="testProtected" class="btn btn-warning">Test Protected Endpoint</button>
+                    <div id="protectedResult" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Authentication Status</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Current User:</strong> <span id="currentUser">@(User.Identity?.Name ?? "Not logged in")</span></p>
+                    <p><strong>Is Authenticated:</strong> <span id="isAuthenticated">@(User.Identity?.IsAuthenticated.ToString() ?? "False")</span></p>
+                    <p><strong>Authentication Type:</strong> <span id="authType">@(User.Identity?.AuthenticationType ?? "None")</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="/Auth/Login" class="btn btn-success">Go to Login</a>
+                    <a href="/Auth/Register" class="btn btn-info">Go to Register</a>
+                    <a href="/" class="btn btn-secondary">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#testPublic').click(function() {
+                $.get('/Test/Public')
+                    .done(function(data) {
+                        $('#publicResult').html('<div class="alert alert-success">Success: ' + JSON.stringify(data) + '</div>');
+                    })
+                    .fail(function(xhr) {
+                        $('#publicResult').html('<div class="alert alert-danger">Error: ' + xhr.status + ' - ' + xhr.responseText + '</div>');
+                    });
+            });
+            
+            $('#testProtected').click(function() {
+                $.get('/Test/Protected')
+                    .done(function(data) {
+                        $('#protectedResult').html('<div class="alert alert-success">Success: ' + JSON.stringify(data) + '</div>');
+                    })
+                    .fail(function(xhr) {
+                        $('#protectedResult').html('<div class="alert alert-danger">Error: ' + xhr.status + ' - ' + xhr.responseText + '</div>');
+                    });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,32 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36221.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WMVCS_ST10484249", "WMVCS_ST10484249.csproj", "{A56E216B-EBF3-4E9F-BB3D-8671326A5188}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WTGMobileApp", "..\WTGMobileApp\WTGMobileApp.csproj", "{66957112-4B16-4786-8F64-6A2D1E80F772}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A56E216B-EBF3-4E9F-BB3D-8671326A5188}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A56E216B-EBF3-4E9F-BB3D-8671326A5188}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A56E216B-EBF3-4E9F-BB3D-8671326A5188}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A56E216B-EBF3-4E9F-BB3D-8671326A5188}.Release|Any CPU.Build.0 = Release|Any CPU
+		{66957112-4B16-4786-8F64-6A2D1E80F772}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{66957112-4B16-4786-8F64-6A2D1E80F772}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{66957112-4B16-4786-8F64-6A2D1E80F772}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{66957112-4B16-4786-8F64-6A2D1E80F772}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{66957112-4B16-4786-8F64-6A2D1E80F772}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {18437D1A-1380-4591-AA31-D1956E3D9F54}
+	EndGlobalSection
+EndGlobal
